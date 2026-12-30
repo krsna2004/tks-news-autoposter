@@ -1,6 +1,72 @@
 {
   "version": 1,
-  "posts": [],
+  "posts": [
+    {
+      "id": "2026-12-30-s1-google-india-top-trending-memes-2026",
+      "scheduled_date": "2026-12-30",
+      "scheduled_time_ist": "09:00",
+      "section": "viral",
+      "style": "news_dark",
+      "title": "Google India Reveals Top 10 Trending Memes of 2026",
+      "story_slug": "google-india-top-trending-memes-2026",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/4b5f2e18-3f75-4e08-936b-00c998361527/1600.jpg",
+      "status": "pending",
+      "created_at": "2026-12-30T02:41:06Z",
+      "post_id": null,
+      "published_at": null
+    },
+    {
+      "id": "2026-12-30-s2-rbi-online-fraud-compensation-25000",
+      "scheduled_date": "2026-12-30",
+      "scheduled_time_ist": "13:00",
+      "section": "business",
+      "style": "news_light",
+      "title": "Lost Money in Online Fraud? Get Up to Rs 25,000 Back",
+      "story_slug": "rbi-online-fraud-compensation-25000",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/6cba1a32-ca53-418b-a733-54495738f62d/1600.jpg",
+      "status": "pending",
+      "created_at": "2026-12-30T02:41:27Z",
+      "post_id": null,
+      "published_at": null
+    },
+    {
+      "id": "2026-12-30-s3-king-shah-rukh-khan-opening-day-collec",
+      "scheduled_date": "2026-12-30",
+      "scheduled_time_ist": "17:00",
+      "section": "entertainment",
+      "style": "news_dark",
+      "title": "Shah Rukh Khan's 'King' Mints Rs 102 Crore Worldwide on Day 1",
+      "story_slug": "king-shah-rukh-khan-opening-day-collection",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/dd8e5f3d-23c3-4d3b-8f67-a634c6ac3fcb/1600.jpg",
+      "status": "pending",
+      "created_at": "2026-12-30T02:41:41Z",
+      "post_id": null,
+      "published_at": null
+    },
+    {
+      "id": "2026-12-30-s4-india-beat-sri-lanka-t20-series-kishan",
+      "scheduled_date": "2026-12-30",
+      "scheduled_time_ist": "20:30",
+      "section": "sports",
+      "style": "news_light",
+      "title": "Ishan Kishan's Blazing 82 Seals T20 Series for India",
+      "story_slug": "india-beat-sri-lanka-t20-series-kishan-82",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/a0c2d42c-a398-4b97-bed9-cfb4bc3a1b84/1600.jpg",
+      "status": "pending",
+      "created_at": "2026-12-30T02:41:56Z",
+      "post_id": null,
+      "published_at": null
+    }
+  ],
   "used_inbox_files": [],
-  "covered_story_slugs": []
+  "covered_story_slugs": [
+    "google-india-top-trending-memes-2026",
+    "rbi-online-fraud-compensation-25000",
+    "king-shah-rukh-khan-opening-day-collection",
+    "india-beat-sri-lanka-t20-series-kishan-82"
+  ]
 }

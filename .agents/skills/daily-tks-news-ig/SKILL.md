@@ -94,7 +94,9 @@ This is an unattended scheduled run (8:00 AM IST daily). Never ask the user a qu
    ```
    (If GraphQL returns HTTP 403, fall back to REST `gh api -X POST repos/krsna2004/tks-news-autoposter/pulls -f title=... -f body=... -f head="$BRANCH" -f base=main`.)
 
-   Do NOT merge the PR manually — `Auto-Merge Bot Post PR` handles merging automatically once `Bot PR Check` passes.
+   Do NOT merge the PR manually — `Auto-Merge Bot Post PR` verifies the PR's pixels, uploads new `media/posts/*.jpg` images to the rolling `media-staging` GitHub Release (`scripts/release_media.py stage-topic --remove-local`), strips the local JPEGs so `main` stays binary-free (avoiding remote agent `uploads.github.com` token limits), re-verifies with `bot_guard.py`, and squash-merges automatically once `Bot PR Check` passes.
+
+   *(For Reels: never commit `.mp4`/`.mov` files into Git. Upload via `scripts/release_media.py upload` or `scripts/queue_post.py --media-type REELS --video-path <local.mp4> --upload-release --remove-local`, and `daily_post.yml` auto-deletes published `media-staging` assets 7 days after confirmed publish.)*
 
 7. **Report and stop:**
    Output one concise line per queued slot (slot time IST, section, style, title) plus the PR link. Do not re-open or re-read files after opening the PR.

@@ -1,5 +1,6 @@
 # Media Folders (`@tksnews786`)
 
 - **`media/inbox/`** — Upload any custom photo, graphic, or breaking news image here from **GitHub Mobile** (`.jpg`, `.jpeg`, `.png`, or `.webp`). On the next **8:00 AM IST** run, the daily automation picks unprocessed inbox photos first, designs a branded **`1080×1350` (4:5 portrait)** post around them, writes the Hinglish caption + English `alt_text` + `first_comment`, and records the filename in `.agents/state/ledger.json` so it isn't reused.
-- **`media/posts/`** — Final composed `1080×1350` baseline sRGB JPEGs produced by `scripts/compose_post.py` for scheduled posts (referenced by `topics.json`). Do not edit or delete posted images here.
-- **`media/generated/`** — Optional temporary/auto-normalized assets created by `publish_ig.py` for fallback runs.
+- **`media/posts/`** — Temporary home for composed `1080×1350` baseline sRGB JPEGs on `bot/*` PRs so `Bot PR Check` can verify exact pixel dimensions. When the PR is auto-merged, `auto-merge-bot-pr.yml` uploads new JPEGs to the rolling **`media-staging`** GitHub Release and removes them from `main` so Git history never bloats.
+- **`media/generated/`** — Temporary directory for fallback/auto-normalized images created by `publish_ig.py`; `daily_post.yml` uploads them to `media-staging` instead of committing them to Git.
+- **Videos / Reels (`.mp4`, `.mov`):** Never commit video binaries into Git (blocked by `.gitignore` and `scripts/bot_guard.py`). Upload via `python scripts/release_media.py upload <file.mp4>` or `python scripts/queue_post.py --media-type REELS --video-path <file.mp4> --upload-release --remove-local`. Published `media-staging` assets are automatically deleted **7 days** after confirmed Instagram publish.

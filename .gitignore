@@ -6,3 +6,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .DS_Store
+*.mp4
+*.MP4
+*.mov
+*.MOV

@@ -24,7 +24,16 @@ ALLOWED_SECTIONS = {
     "special",
 }
 ALLOWED_BOT_PATHS = {"topics.json", ".agents/state/ledger.json"}
+ALLOWED_MEDIA_TYPES = {"IMAGE", "REELS"}
 POST_IMAGE_RE = re.compile(r"^media/posts/[A-Za-z0-9._-]+\.jpg$")
+FORBIDDEN_VIDEO_RE = re.compile(r"\.(?:mp4|mov)$", re.IGNORECASE)
+RELEASE_IMAGE_URL_RE = re.compile(
+    r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/download/"
+    r"[^/?#\s]+/[A-Za-z0-9._-]+\.jpg$",
+    re.IGNORECASE,
+)
+HTTPS_VIDEO_URL_RE = re.compile(r"^https://[^\s?#]+\.(?:mp4|mov)$", re.IGNORECASE)
+HTTPS_JPG_URL_RE = re.compile(r"^https://[^\s?#]+\.jpg$", re.IGNORECASE)
 TIME_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
 GARBLED_PHONES = ("9607340112",)
 PLACEHOLDER_TOKENS = ("<IMAGE_URL>", "<PUBLIC_IMAGE_URL>", "<CAPTION>")
@@ -74,6 +83,22 @@ def validate_image_4x5(image_path: Path) -> list[str]:
     return errors
 
 
+def validate_no_tracked_videos(repo_root: Path) -> list[str]:
+    """Fail if any .mp4 or .mov binary is tracked in Git."""
+    proc = _git("ls-files", cwd=repo_root)
+    if proc.returncode != 0:
+        return []
+    errors: list[str] = []
+    for line in proc.stdout.splitlines():
+        rel = line.strip()
+        if rel and FORBIDDEN_VIDEO_RE.search(rel):
+            errors.append(
+                f"Video binary must not be tracked in Git: '{rel}' "
+                "(upload .mp4/.mov files to GitHub Release media-staging instead)."
+            )
+    return errors
+
+
 def validate_topic_fields(
     topic: dict[str, Any],
     repo_root: Path,
@@ -86,6 +111,18 @@ def validate_topic_fields(
         errors.append("Topic is missing 'id'.")
         return errors
 
+    raw_media_type = str(topic.get("media_type") or "IMAGE").strip().upper() or "IMAGE"
+    if raw_media_type not in ALLOWED_MEDIA_TYPES:
+        errors.append(
+            f"Topic {tid}: invalid media_type '{raw_media_type}' "
+            f"(allowed: {sorted(ALLOWED_MEDIA_TYPES)})."
+        )
+
+    img_rel = str(topic.get("image_path") or "").strip()
+    img_url = str(topic.get("image_url") or "").strip()
+    video_url = str(topic.get("video_url") or "").strip()
+    cover_url = str(topic.get("cover_url") or "").strip()
+
     if require_full_schema:
         required = (
             "scheduled_date",
@@ -93,9 +130,7 @@ def validate_topic_fields(
             "section",
             "title",
             "caption",
-            "alt_text",
             "first_comment",
-            "image_path",
             "status",
         )
         for field in required:
@@ -131,14 +166,56 @@ def validate_topic_fields(
                 f"Topic {tid}: new topic status must be 'pending' (got {topic.get('status')!r})."
             )
 
-        img_rel = str(topic.get("image_path") or "").strip()
-        if img_rel:
-            if not POST_IMAGE_RE.fullmatch(img_rel):
+        if raw_media_type == "IMAGE":
+            if not str(topic.get("alt_text") or "").strip():
+                errors.append(f"Topic {tid}: missing required field 'alt_text'.")
+            if video_url:
+                errors.append(f"Topic {tid}: IMAGE topic must not set 'video_url'.")
+            if img_rel and img_url:
                 errors.append(
-                    f"Topic {tid}: image_path '{img_rel}' must match media/posts/<id>.jpg."
+                    f"Topic {tid}: IMAGE topic must set either 'image_path' or Release 'image_url', not both."
                 )
+            elif img_rel:
+                if not POST_IMAGE_RE.fullmatch(img_rel):
+                    errors.append(
+                        f"Topic {tid}: image_path '{img_rel}' must match media/posts/<id>.jpg."
+                    )
+                else:
+                    errors.extend(validate_image_4x5(repo_root / img_rel))
+            elif img_url:
+                if not RELEASE_IMAGE_URL_RE.fullmatch(img_url):
+                    errors.append(
+                        f"Topic {tid}: image_url '{img_url}' must be a GitHub Release .jpg URL."
+                    )
             else:
-                errors.extend(validate_image_4x5(repo_root / img_rel))
+                errors.append(
+                    f"Topic {tid}: IMAGE topic requires either 'image_path' or Release 'image_url'."
+                )
+        elif raw_media_type == "REELS":
+            if img_rel:
+                errors.append(f"Topic {tid}: REELS topic must have empty 'image_path'.")
+            if not video_url or not HTTPS_VIDEO_URL_RE.fullmatch(video_url):
+                errors.append(
+                    f"Topic {tid}: REELS topic requires an HTTPS .mp4/.mov 'video_url' (got '{video_url}')."
+                )
+            if cover_url and not HTTPS_JPG_URL_RE.fullmatch(cover_url):
+                errors.append(
+                    f"Topic {tid}: REELS cover_url '{cover_url}' must be an HTTPS .jpg URL."
+                )
+    else:
+        if raw_media_type == "REELS":
+            if img_rel:
+                errors.append(f"Topic {tid}: REELS topic must have empty 'image_path'.")
+            status = str(topic.get("status") or "").strip().lower()
+            if status == "pending" or video_url:
+                if not HTTPS_VIDEO_URL_RE.fullmatch(video_url):
+                    errors.append(
+                        f"Topic {tid}: REELS topic requires an HTTPS .mp4/.mov 'video_url' (got '{video_url}')."
+                    )
+            if cover_url and not HTTPS_JPG_URL_RE.fullmatch(cover_url):
+                errors.append(
+                    f"Topic {tid}: REELS cover_url '{cover_url}' must be an HTTPS .jpg URL."
+                )
 
     caption = str(topic.get("caption") or "")
     alt_text = str(topic.get("alt_text") or "")
@@ -205,14 +282,15 @@ def _git(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
 
 def validate_topics_file(topics_path: Path, repo_root: Path) -> list[str]:
     errors: list[str] = []
+    errors.extend(validate_no_tracked_videos(repo_root))
     if not topics_path.is_file():
-        return [f"topics file missing: {topics_path}"]
+        return errors + [f"topics file missing: {topics_path}"]
     try:
         data = json.loads(topics_path.read_text(encoding="utf-8"))
     except ValueError as exc:
-        return [f"Invalid JSON in {topics_path}: {exc}"]
+        return errors + [f"Invalid JSON in {topics_path}: {exc}"]
     if not isinstance(data, dict) or not isinstance(data.get("topics"), list):
-        return [f"{topics_path} must be a JSON object with a 'topics' list."]
+        return errors + [f"{topics_path} must be a JSON object with a 'topics' list."]
 
     seen_ids: set[str] = set()
     seen_slots: set[tuple[str, str]] = set()
@@ -245,22 +323,29 @@ def validate_bot_diff(base_ref: str, head_ref: str, branch: str, repo_root: Path
     if not branch.startswith("bot/"):
         errors.append(f"Expected bot/* branch, got '{branch}'.")
 
+    errors.extend(validate_no_tracked_videos(repo_root))
+
     deleted = _git("diff", "--name-only", "--diff-filter=D", f"{base_ref}...{head_ref}", cwd=repo_root)
     if deleted.returncode != 0:
-        return [f"git diff failed: {deleted.stderr.strip()}"]
+        return errors + [f"git diff failed: {deleted.stderr.strip()}"]
     deleted_files = [line.strip() for line in deleted.stdout.splitlines() if line.strip()]
     if deleted_files:
         errors.append(f"bot/* PR must not delete files: {deleted_files}")
 
     changed = _git("diff", "--name-only", f"{base_ref}...{head_ref}", cwd=repo_root)
     if changed.returncode != 0:
-        return [f"git diff failed: {changed.stderr.strip()}"]
+        return errors + [f"git diff failed: {changed.stderr.strip()}"]
     changed_files = [line.strip() for line in changed.stdout.splitlines() if line.strip()]
     if not changed_files:
         errors.append("bot/* PR contains no changed files.")
         return errors
 
     for rel in changed_files:
+        if FORBIDDEN_VIDEO_RE.search(rel):
+            errors.append(
+                f"Video binary file forbidden in Git / bot/* PR: '{rel}' "
+                "(upload .mp4/.mov files to GitHub Release media-staging instead)."
+            )
         if rel not in ALLOWED_BOT_PATHS and not POST_IMAGE_RE.fullmatch(rel):
             errors.append(
                 f"Disallowed file changed in bot/* PR: '{rel}' "

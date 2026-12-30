@@ -1,0 +1,198 @@
+name: Daily TKS News Instagram Auto-Post
+
+on:
+  schedule:
+    # 4 daily IST slots (IST = UTC+05:30):
+    # 03:30 UTC = 09:00 AM IST
+    - cron: '30 3 * * *'
+    # 07:30 UTC = 01:00 PM IST
+    - cron: '30 7 * * *'
+    # 11:30 UTC = 05:00 PM IST
+    - cron: '30 11 * * *'
+    # 15:00 UTC = 08:30 PM IST
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode: topics queue or manual URL/caption'
+        type: choice
+        options:
+          - topics
+          - manual
+        default: topics
+        required: false
+      topic_id:
+        description: 'Optional specific pending topic id to publish (topics mode)'
+        type: string
+        default: ''
+        required: false
+      ignore_schedule_time:
+        description: 'Manual run override: ignore scheduled_time_ist clock gate for today'
+        type: boolean
+        default: true
+        required: false
+      image_url:
+        description: 'Manual mode only: required public HTTPS JPEG URL'
+        type: string
+        default: ''
+        required: false
+      caption:
+        description: 'Manual mode only: required Instagram caption'
+        type: string
+        default: ''
+        required: false
+      dry_run:
+        description: 'Validate and preview without publishing or committing changes'
+        type: boolean
+        default: false
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-tks-news-ig-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    # Scheduled posts respect the AUTO_PUBLISH_ENABLED kill switch; manual runs always execute.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.AUTO_PUBLISH_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Publish manual post to Instagram
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'manual' }}
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          INPUT_IMAGE_URL: ${{ inputs.image_url }}
+          INPUT_CAPTION: ${{ inputs.caption }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ -z "${INPUT_IMAGE_URL}" ] || [ -z "${INPUT_CAPTION}" ]; then
+            echo "Error: manual mode requires both non-empty image_url and caption inputs." >&2
+            exit 1
+          fi
+          ARGS=(--image-url "${INPUT_IMAGE_URL}" --caption "${INPUT_CAPTION}")
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python publish_ig.py "${ARGS[@]}"
+
+      - name: Prepare next due pending topic
+        id: prepare
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'manual' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          REPO_NAME: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TOPIC_ID: ${{ inputs.topic_id }}
+          INPUT_IGNORE_TIME: ${{ inputs.ignore_schedule_time }}
+        run: |
+          ARGS=(
+            --topics-file topics.json
+            --media-dir media
+            --repo "${REPO_NAME}"
+            --ref "${COMMIT_SHA}"
+            --prepare-only
+            --github-output "${GITHUB_OUTPUT}"
+          )
+          if [ -n "${INPUT_TOPIC_ID}" ]; then
+            ARGS+=(--topic-id "${INPUT_TOPIC_ID}")
+          fi
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_IGNORE_TIME}" = "true" ]; then
+            ARGS+=(--ignore-schedule-time)
+          fi
+          python publish_ig.py "${ARGS[@]}"
+
+      - name: Commit and push prepared image asset
+        id: push_asset
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.mode != 'manual') && steps.prepare.outputs.has_pending == 'true' && steps.prepare.outputs.needs_asset_push == 'true' && inputs.dry_run != true }}
+        env:
+          ASSET_REL_PATH: ${{ steps.prepare.outputs.asset_rel_path }}
+          TOPIC_ID: ${{ steps.prepare.outputs.topic_id }}
+          REPO_NAME: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${ASSET_REL_PATH}"
+          if git diff --cached --quiet; then
+            echo "No new asset changes to commit."
+          else
+            git commit -m "Add prepared media for ${TOPIC_ID} [skip ci]"
+            git pull --rebase origin "${REF_NAME}"
+            git push origin "HEAD:${REF_NAME}"
+          fi
+          ASSET_SHA="$(git rev-parse HEAD)"
+          echo "image_url=https://raw.githubusercontent.com/${REPO_NAME}/${ASSET_SHA}/${ASSET_REL_PATH}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish topic to Instagram
+        id: publish
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.mode != 'manual') && steps.prepare.outputs.has_pending == 'true' }}
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOPIC_ID: ${{ steps.prepare.outputs.topic_id }}
+          PUSHED_IMAGE_URL: ${{ steps.push_asset.outputs.image_url }}
+          PREPARED_IMAGE_URL: ${{ steps.prepare.outputs.image_url }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_IGNORE_TIME: ${{ inputs.ignore_schedule_time }}
+        run: |
+          FINAL_IMAGE_URL="${PUSHED_IMAGE_URL:-${PREPARED_IMAGE_URL}}"
+          ARGS=(
+            --topics-file topics.json
+            --media-dir media
+            --topic-id "${TOPIC_ID}"
+            --github-output "${GITHUB_OUTPUT}"
+          )
+          if [ -n "${FINAL_IMAGE_URL}" ]; then
+            ARGS+=(--image-url "${FINAL_IMAGE_URL}")
+          fi
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_IGNORE_TIME}" = "true" ]; then
+            ARGS+=(--ignore-schedule-time)
+          fi
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python publish_ig.py "${ARGS[@]}"
+
+      - name: Commit updated topics.json and ledger
+        id: commit_topics
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.mode != 'manual') && steps.prepare.outputs.has_pending == 'true' && inputs.dry_run != true }}
+        env:
+          TOPIC_ID: ${{ steps.prepare.outputs.topic_id }}
+          POST_ID: ${{ steps.publish.outputs.post_id }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- topics.json
+          if [ -f .agents/state/ledger.json ]; then
+            git add -- .agents/state/ledger.json
+          fi
+          if git diff --cached --quiet; then
+            echo "No queue state changes to commit."
+          else
+            git commit -m "Mark ${TOPIC_ID} as posted (post_id=${POST_ID}) [skip ci]"
+            git pull --rebase origin "${REF_NAME}"
+            git push origin "HEAD:${REF_NAME}"
+          fi

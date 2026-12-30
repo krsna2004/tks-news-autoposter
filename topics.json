@@ -17,14 +17,16 @@
       "alt_text": "Editorial news graphic by TKS News announcing Google India’s top 10 trending memes of 2026. Features a 3D conceptual visual of a smartphone with glowing holographic play icons, clapperboard, and hearts in a dark studio. Top-left displays the official TKS News white brand pill, with bold white headline and news.thekisanstore.in footer below.",
       "first_comment": "Read the complete story on TKS News:\n• English: https://news.thekisanstore.in/en/news/google-india-top-trending-memes-2026/\n• Hindi: https://news.thekisanstore.in/news/google-india-top-trending-memes-2026/\n\nFollow @tksnews786 for daily verified updates!\n\n#TKSNews #TheKisanStore #Memes2026 #ViralTrending #IndiaTrends #NewsUpdates",
       "image_path": "media/posts/2026-12-30-s1-google-india-top-trending-memes-2026.jpg",
-      "image_url": "",
+      "image_url": "https://raw.githubusercontent.com/krsna2004/tks-news-autoposter/97a9f9551f8b3ebc7dd2fa398c88a27240294ec9/media/posts/2026-12-30-s1-google-india-top-trending-memes-2026.jpg",
       "visual_source": "news_cover",
       "source_ref": "https://news.thekisanstore.in/media/4b5f2e18-3f75-4e08-936b-00c998361527/1600.jpg",
-      "status": "pending",
+      "status": "posted",
       "created_at": "2026-12-30T02:41:06Z",
-      "published_at": null,
-      "media_id": null,
-      "post_id": null
+      "published_at": "2026-12-30T11:06:29Z",
+      "media_id": "18136354765841068",
+      "post_id": "18136354765841068",
+      "media_type": "IMAGE",
+      "first_comment_status": "failed"
     },
     {
       "id": "2026-12-30-s2-rbi-online-fraud-compensation-25000",

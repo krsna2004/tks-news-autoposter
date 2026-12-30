@@ -64,10 +64,13 @@
       "story_slug": "india-beat-sri-lanka-t20-series-kishan-82",
       "visual_source": "news_cover",
       "source_ref": "https://news.thekisanstore.in/media/a0c2d42c-a398-4b97-bed9-cfb4bc3a1b84/1600.jpg",
-      "status": "pending",
+      "status": "posted",
       "created_at": "2026-12-30T02:41:56Z",
-      "post_id": null,
-      "published_at": null
+      "post_id": "18030685430941227",
+      "published_at": "2026-12-30T15:29:15Z",
+      "first_comment_status": "posted",
+      "first_comment_id": "18044914883849811",
+      "media_type": "IMAGE"
     }
   ],
   "used_inbox_files": [],

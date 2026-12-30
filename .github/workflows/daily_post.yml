@@ -14,11 +14,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Run mode: topics queue or manual URL/caption'
+        description: 'Run mode: topics queue, manual URL/caption, or cleanup'
         type: choice
         options:
           - topics
           - manual
+          - cleanup
         default: topics
         required: false
       topic_id:
@@ -31,8 +32,26 @@ on:
         type: boolean
         default: true
         required: false
+      media_type:
+        description: 'Manual mode media type: IMAGE or REELS'
+        type: choice
+        options:
+          - IMAGE
+          - REELS
+        default: IMAGE
+        required: false
       image_url:
-        description: 'Manual mode only: required public HTTPS JPEG URL'
+        description: 'Manual mode (IMAGE): public HTTPS JPEG URL'
+        type: string
+        default: ''
+        required: false
+      video_url:
+        description: 'Manual mode (REELS): public HTTPS MP4/MOV URL'
+        type: string
+        default: ''
+        required: false
+      cover_url:
+        description: 'Manual mode (REELS, optional): public HTTPS JPEG cover URL'
         type: string
         default: ''
         required: false
@@ -41,8 +60,13 @@ on:
         type: string
         default: ''
         required: false
+      retention_days:
+        description: 'Cleanup retention buffer in days (default 7; 0 for immediate cleanup)'
+        type: string
+        default: '7'
+        required: false
       dry_run:
-        description: 'Validate and preview without publishing or committing changes'
+        description: 'Validate/preview without publishing, deleting assets, or committing'
         type: boolean
         default: false
         required: false
@@ -74,20 +98,40 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Publish manual post to Instagram
+      - name: Publish manual post or Reel to Instagram
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'manual' }}
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          INPUT_MEDIA_TYPE: ${{ inputs.media_type }}
           INPUT_IMAGE_URL: ${{ inputs.image_url }}
+          INPUT_VIDEO_URL: ${{ inputs.video_url }}
+          INPUT_COVER_URL: ${{ inputs.cover_url }}
           INPUT_CAPTION: ${{ inputs.caption }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [ -z "${INPUT_IMAGE_URL}" ] || [ -z "${INPUT_CAPTION}" ]; then
-            echo "Error: manual mode requires both non-empty image_url and caption inputs." >&2
+          MEDIA_TYPE="${INPUT_MEDIA_TYPE:-IMAGE}"
+          if [ -z "${INPUT_CAPTION}" ]; then
+            echo "Error: manual mode requires a non-empty caption." >&2
             exit 1
           fi
-          ARGS=(--image-url "${INPUT_IMAGE_URL}" --caption "${INPUT_CAPTION}")
+          ARGS=(--media-type "${MEDIA_TYPE}" --caption "${INPUT_CAPTION}")
+          if [ "${MEDIA_TYPE}" = "REELS" ]; then
+            if [ -z "${INPUT_VIDEO_URL}" ]; then
+              echo "Error: manual REELS mode requires a non-empty video_url." >&2
+              exit 1
+            fi
+            ARGS+=(--video-url "${INPUT_VIDEO_URL}")
+            if [ -n "${INPUT_COVER_URL}" ]; then
+              ARGS+=(--cover-url "${INPUT_COVER_URL}")
+            fi
+          else
+            if [ -z "${INPUT_IMAGE_URL}" ]; then
+              echo "Error: manual IMAGE mode requires a non-empty image_url." >&2
+              exit 1
+            fi
+            ARGS+=(--image-url "${INPUT_IMAGE_URL}")
+          fi
           if [ "${INPUT_DRY_RUN}" = "true" ]; then
             ARGS+=(--dry-run)
           fi
@@ -95,7 +139,7 @@ jobs:
 
       - name: Prepare next due pending topic
         id: prepare
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode != 'manual' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || (inputs.mode != 'manual' && inputs.mode != 'cleanup') }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -121,51 +165,56 @@ jobs:
           fi
           python publish_ig.py "${ARGS[@]}"
 
-      - name: Commit and push prepared image asset
-        id: push_asset
-        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.mode != 'manual') && steps.prepare.outputs.has_pending == 'true' && steps.prepare.outputs.needs_asset_push == 'true' && inputs.dry_run != true }}
+      - name: Upload fallback/normalized image to media-staging Release
+        id: stage_asset
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.mode == 'topics') && steps.prepare.outputs.has_pending == 'true' && steps.prepare.outputs.needs_asset_push == 'true' && inputs.dry_run != true }}
         env:
+          GH_TOKEN: ${{ github.token }}
           ASSET_REL_PATH: ${{ steps.prepare.outputs.asset_rel_path }}
-          TOPIC_ID: ${{ steps.prepare.outputs.topic_id }}
           REPO_NAME: ${{ github.repository }}
-          REF_NAME: ${{ github.ref_name }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "${ASSET_REL_PATH}"
-          if git diff --cached --quiet; then
-            echo "No new asset changes to commit."
-          else
-            git commit -m "Add prepared media for ${TOPIC_ID} [skip ci]"
-            git pull --rebase origin "${REF_NAME}"
-            git push origin "HEAD:${REF_NAME}"
-          fi
-          ASSET_SHA="$(git rev-parse HEAD)"
-          echo "image_url=https://raw.githubusercontent.com/${REPO_NAME}/${ASSET_SHA}/${ASSET_REL_PATH}" >> "${GITHUB_OUTPUT}"
+          STAGE_URL="$(python scripts/release_media.py upload "${ASSET_REL_PATH}" --repo "${REPO_NAME}")"
+          echo "Uploaded prepared asset to ${STAGE_URL}"
+          rm -f -- "${ASSET_REL_PATH}"
+          echo "image_url=${STAGE_URL}" >> "${GITHUB_OUTPUT}"
 
       - name: Publish topic to Instagram
         id: publish
-        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.mode != 'manual') && steps.prepare.outputs.has_pending == 'true' }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.mode == 'topics') && steps.prepare.outputs.has_pending == 'true' }}
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TOPIC_ID: ${{ steps.prepare.outputs.topic_id }}
-          PUSHED_IMAGE_URL: ${{ steps.push_asset.outputs.image_url }}
+          MEDIA_TYPE: ${{ steps.prepare.outputs.media_type }}
+          STAGED_IMAGE_URL: ${{ steps.stage_asset.outputs.image_url }}
           PREPARED_IMAGE_URL: ${{ steps.prepare.outputs.image_url }}
+          PREPARED_VIDEO_URL: ${{ steps.prepare.outputs.video_url }}
+          PREPARED_COVER_URL: ${{ steps.prepare.outputs.cover_url }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           EVENT_NAME: ${{ github.event_name }}
           INPUT_IGNORE_TIME: ${{ inputs.ignore_schedule_time }}
         run: |
-          FINAL_IMAGE_URL="${PUSHED_IMAGE_URL:-${PREPARED_IMAGE_URL}}"
+          FINAL_MEDIA_TYPE="${MEDIA_TYPE:-IMAGE}"
           ARGS=(
             --topics-file topics.json
             --media-dir media
             --topic-id "${TOPIC_ID}"
+            --media-type "${FINAL_MEDIA_TYPE}"
             --github-output "${GITHUB_OUTPUT}"
           )
-          if [ -n "${FINAL_IMAGE_URL}" ]; then
-            ARGS+=(--image-url "${FINAL_IMAGE_URL}")
+          if [ "${FINAL_MEDIA_TYPE}" = "REELS" ]; then
+            if [ -n "${PREPARED_VIDEO_URL}" ]; then
+              ARGS+=(--video-url "${PREPARED_VIDEO_URL}")
+            fi
+            if [ -n "${PREPARED_COVER_URL}" ]; then
+              ARGS+=(--cover-url "${PREPARED_COVER_URL}")
+            fi
+          else
+            FINAL_IMAGE_URL="${STAGED_IMAGE_URL:-${PREPARED_IMAGE_URL}}"
+            if [ -n "${FINAL_IMAGE_URL}" ]; then
+              ARGS+=(--image-url "${FINAL_IMAGE_URL}")
+            fi
           fi
           if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_IGNORE_TIME}" = "true" ]; then
             ARGS+=(--ignore-schedule-time)
@@ -177,7 +226,7 @@ jobs:
 
       - name: Commit updated topics.json and ledger
         id: commit_topics
-        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.mode != 'manual') && steps.prepare.outputs.has_pending == 'true' && inputs.dry_run != true }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.mode == 'topics') && steps.prepare.outputs.has_pending == 'true' && inputs.dry_run != true }}
         env:
           TOPIC_ID: ${{ steps.prepare.outputs.topic_id }}
           POST_ID: ${{ steps.publish.outputs.post_id }}
@@ -193,6 +242,48 @@ jobs:
             echo "No queue state changes to commit."
           else
             git commit -m "Mark ${TOPIC_ID} as posted (post_id=${POST_ID}) [skip ci]"
+            git pull --rebase origin "${REF_NAME}"
+            git push origin "HEAD:${REF_NAME}"
+          fi
+
+      - name: Clean up expired GitHub Release media
+        id: cleanup
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'cleanup' || inputs.mode == 'topics')) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_NAME: ${{ github.repository }}
+          INPUT_RETENTION_DAYS: ${{ inputs.retention_days }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          RETENTION="${INPUT_RETENTION_DAYS:-7}"
+          ARGS=(
+            cleanup
+            --topics-file topics.json
+            --ledger-file .agents/state/ledger.json
+            --repo "${REPO_NAME}"
+            --retention-days "${RETENTION}"
+          )
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python scripts/release_media.py "${ARGS[@]}"
+
+      - name: Commit cleanup state to main
+        id: commit_cleanup
+        if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'cleanup' || inputs.mode == 'topics'))) && inputs.dry_run != true }}
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- topics.json
+          if [ -f .agents/state/ledger.json ]; then
+            git add -- .agents/state/ledger.json
+          fi
+          if git diff --cached --quiet; then
+            echo "No media cleanup changes to commit."
+          else
+            git commit -m "Clean up expired release media references [skip ci]"
             git pull --rebase origin "${REF_NAME}"
             git push origin "HEAD:${REF_NAME}"
           fi

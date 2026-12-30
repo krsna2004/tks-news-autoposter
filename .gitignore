@@ -7,3 +7,7 @@ venv/
 node_modules/
 .pytest_cache/
 .DS_Store
+*.mp4
+*.MP4
+*.mov
+*.MOV

@@ -1,7 +1,9 @@
 name: Auto-Merge Bot Post PR
 
-# Mirrors krsna2004/IG-Automation: runs main's own guard script against the PR commit
-# and squash-merges bot/* post PRs only while vars.AUTO_PUBLISH_ENABLED == 'true'.
+# Runs main's own guard script against the PR commit (verifying real 4:5 JPEG pixels),
+# stages new local post images to the rolling media-staging GitHub Release (stripping
+# binaries before merge so main never bloats), re-verifies, and squash-merges bot/* PRs
+# only while vars.AUTO_PUBLISH_ENABLED == 'true'.
 on:
   workflow_run:
     workflows: ["Bot PR Check"]
@@ -41,9 +43,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Re-verify with main's bot_guard.py and squash-merge
+      - name: Re-verify, stage media to Release, and squash-merge
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
@@ -60,10 +63,66 @@ jobs:
           git worktree add --detach "${WORKTREE_DIR}" "${HEAD_SHA}"
           trap 'git worktree remove --force "${WORKTREE_DIR}" >/dev/null 2>&1 || true' EXIT
 
+          # Verify real pixels and full bot/* diff guardrails before stripping binaries.
           python scripts/bot_guard.py \
             --base origin/main \
             --head "${HEAD_SHA}" \
             --branch "${HEAD_BRANCH}" \
             --repo-root "${WORKTREE_DIR}"
 
-          gh pr merge "${PR_NUM}" --squash --delete-branch
+          # Upload newly queued local images to rolling media-staging Release and remove local copies.
+          python scripts/release_media.py stage-topic \
+            --topics-file "${WORKTREE_DIR}/topics.json" \
+            --ledger-file "${WORKTREE_DIR}/.agents/state/ledger.json" \
+            --repo-root "${WORKTREE_DIR}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --base origin/main \
+            --remove-local
+
+          if [ -n "$(git -C "${WORKTREE_DIR}" status --porcelain)" ]; then
+            git -C "${WORKTREE_DIR}" config user.name "github-actions[bot]"
+            git -C "${WORKTREE_DIR}" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            ADD_PATHS=(topics.json)
+            if [ -f "${WORKTREE_DIR}/.agents/state/ledger.json" ]; then
+              ADD_PATHS+=(.agents/state/ledger.json)
+            fi
+            if [ -d "${WORKTREE_DIR}/media/posts" ]; then
+              ADD_PATHS+=(media/posts)
+            fi
+            git -C "${WORKTREE_DIR}" add -A -- "${ADD_PATHS[@]}"
+            git -C "${WORKTREE_DIR}" commit -m "Stage post media to GitHub Release media-staging [skip ci]"
+            MERGE_SHA="$(git -C "${WORKTREE_DIR}" rev-parse HEAD)"
+
+            # Re-verify stripped commit before pushing and merging.
+            python scripts/bot_guard.py \
+              --base origin/main \
+              --head "${MERGE_SHA}" \
+              --branch "${HEAD_BRANCH}" \
+              --repo-root "${WORKTREE_DIR}"
+
+            git -C "${WORKTREE_DIR}" push origin "HEAD:refs/heads/${HEAD_BRANCH}"
+
+            for _ in 1 2 3 4 5 6; do
+              REMOTE_OID="$(gh pr view "${PR_NUM}" --json headRefOid --jq .headRefOid)"
+              if [ "${REMOTE_OID}" = "${MERGE_SHA}" ]; then
+                break
+              fi
+              sleep 2
+            done
+          else
+            MERGE_SHA="${HEAD_SHA}"
+          fi
+
+          MERGED="false"
+          for attempt in 1 2 3 4 5; do
+            if gh pr merge "${PR_NUM}" --squash --delete-branch --match-head-commit "${MERGE_SHA}"; then
+              MERGED="true"
+              break
+            fi
+            echo "Merge attempt ${attempt} failed; waiting for GitHub to update PR state..."
+            sleep 2
+          done
+          if [ "${MERGED}" != "true" ]; then
+            echo "Error: failed to squash-merge PR #${PR_NUM} at ${MERGE_SHA}." >&2
+            exit 1
+          fi

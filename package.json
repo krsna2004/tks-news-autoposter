@@ -1,0 +1,26 @@
+{
+  "name": "tks-news-autoposter",
+  "version": "1.0.0",
+  "description": "Self-running daily Instagram automation for **TKS News** (`news.thekisanstore.in`, by **The Kisan Store**) using **Antigravity** + **GitHub Actions** + **Meta Instagram Graph API (`v26.0`)**.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "post": "node scripts/compose_tks_post.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsna2004/tks-news-autoposter.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/krsna2004/tks-news-autoposter/issues"
+  },
+  "homepage": "https://github.com/krsna2004/tks-news-autoposter#readme",
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

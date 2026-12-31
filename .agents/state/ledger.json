@@ -71,6 +71,66 @@
       "first_comment_status": "posted",
       "first_comment_id": "18044914883849811",
       "media_type": "IMAGE"
+    },
+    {
+      "id": "2026-12-31-s1-south-africa-level-test-series-against",
+      "scheduled_date": "2026-12-31",
+      "scheduled_time_ist": "09:00",
+      "section": "sports",
+      "style": "hero",
+      "title": "South Africa Beat England by 191 Runs to Level Test Series",
+      "story_slug": "south-africa-level-test-series-against-england",
+      "visual_source": "ai_generated",
+      "source_ref": "generated_editorial_cricket_stadium",
+      "status": "pending",
+      "created_at": "2026-12-31T02:47:01Z",
+      "post_id": null,
+      "published_at": null
+    },
+    {
+      "id": "2026-12-31-s2-microsoft-india-ai-small-businesses-2027",
+      "scheduled_date": "2026-12-31",
+      "scheduled_time_ist": "13:00",
+      "section": "technology",
+      "style": "news_dark",
+      "title": "Microsoft India: AI to Reach Small Businesses Like UPI by 2027",
+      "story_slug": "microsoft-india-ai-small-businesses-2027",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/bfa1540c-789f-4a07-8bb1-953bf9c38fee/1600.jpg",
+      "status": "pending",
+      "created_at": "2026-12-31T02:47:15Z",
+      "post_id": null,
+      "published_at": null
+    },
+    {
+      "id": "2026-12-31-s3-delhi-metro-completes-twin-tunnels-at-ma",
+      "scheduled_date": "2026-12-31",
+      "scheduled_time_ist": "17:00",
+      "section": "india",
+      "style": "news_light",
+      "title": "Delhi Metro Completes Twin Tunnels on Golden Line at Mahipalpur",
+      "story_slug": "delhi-metro-completes-twin-tunnels-at-mahipalpur",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/ed635054-6306-406f-a2a5-0dda94933d8c/1600.jpg",
+      "status": "pending",
+      "created_at": "2026-12-31T02:47:29Z",
+      "post_id": null,
+      "published_at": null
+    },
+    {
+      "id": "2026-12-31-s4-hombale-films-announces-ganesh-santhosh",
+      "scheduled_date": "2026-12-31",
+      "scheduled_time_ist": "20:30",
+      "section": "entertainment",
+      "style": "news_dark",
+      "title": "Hombale Films Announces Big Kannada Feature Starring Ganesh",
+      "story_slug": "hombale-films-announces-ganesh-santhosh-ananddram-film",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/178208ff-1b39-4beb-8596-3c0741e2519d/1600.jpg",
+      "status": "pending",
+      "created_at": "2026-12-31T02:47:43Z",
+      "post_id": null,
+      "published_at": null
     }
   ],
   "used_inbox_files": [],
@@ -78,6 +138,10 @@
     "google-india-top-trending-memes-2026",
     "rbi-online-fraud-compensation-25000",
     "king-shah-rukh-khan-opening-day-collection",
-    "india-beat-sri-lanka-t20-series-kishan-82"
+    "india-beat-sri-lanka-t20-series-kishan-82",
+    "south-africa-level-test-series-against-england",
+    "microsoft-india-ai-small-businesses-2027",
+    "delhi-metro-completes-twin-tunnels-at-mahipalpur",
+    "hombale-films-announces-ganesh-santhosh-ananddram-film"
   ]
 }

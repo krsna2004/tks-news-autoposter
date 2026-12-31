@@ -104,14 +104,17 @@
       "story_slug": "microsoft-india-ai-small-businesses-2027",
       "visual_source": "news_cover",
       "source_ref": "https://news.thekisanstore.in/media/bfa1540c-789f-4a07-8bb1-953bf9c38fee/1600.jpg",
-      "status": "pending",
+      "status": "posted",
       "created_at": "2026-12-31T02:47:15Z",
-      "post_id": null,
-      "published_at": null,
+      "post_id": "18137929855683810",
+      "published_at": "2026-12-31T15:38:23Z",
       "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2026-12-31-s2-microsoft-india-ai-small-businesses-2027.jpg",
       "release_tag": "media-staging",
       "release_asset": "2026-12-31-s2-microsoft-india-ai-small-businesses-2027.jpg",
-      "media_cleaned": false
+      "media_cleaned": false,
+      "first_comment_status": "posted",
+      "first_comment_id": "17926154610550200",
+      "media_type": "IMAGE"
     },
     {
       "id": "2026-12-31-s3-delhi-metro-completes-twin-tunnels-at-ma",

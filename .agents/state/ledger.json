@@ -85,7 +85,11 @@
       "status": "pending",
       "created_at": "2026-12-31T02:47:01Z",
       "post_id": null,
-      "published_at": null
+      "published_at": null,
+      "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2026-12-31-s1-south-africa-level-test-series-against.jpg",
+      "release_tag": "media-staging",
+      "release_asset": "2026-12-31-s1-south-africa-level-test-series-against.jpg",
+      "media_cleaned": false
     },
     {
       "id": "2026-12-31-s2-microsoft-india-ai-small-businesses-2027",
@@ -100,7 +104,11 @@
       "status": "pending",
       "created_at": "2026-12-31T02:47:15Z",
       "post_id": null,
-      "published_at": null
+      "published_at": null,
+      "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2026-12-31-s2-microsoft-india-ai-small-businesses-2027.jpg",
+      "release_tag": "media-staging",
+      "release_asset": "2026-12-31-s2-microsoft-india-ai-small-businesses-2027.jpg",
+      "media_cleaned": false
     },
     {
       "id": "2026-12-31-s3-delhi-metro-completes-twin-tunnels-at-ma",
@@ -115,7 +123,11 @@
       "status": "pending",
       "created_at": "2026-12-31T02:47:29Z",
       "post_id": null,
-      "published_at": null
+      "published_at": null,
+      "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2026-12-31-s3-delhi-metro-completes-twin-tunnels-at-ma.jpg",
+      "release_tag": "media-staging",
+      "release_asset": "2026-12-31-s3-delhi-metro-completes-twin-tunnels-at-ma.jpg",
+      "media_cleaned": false
     },
     {
       "id": "2026-12-31-s4-hombale-films-announces-ganesh-santhosh",
@@ -130,7 +142,11 @@
       "status": "pending",
       "created_at": "2026-12-31T02:47:43Z",
       "post_id": null,
-      "published_at": null
+      "published_at": null,
+      "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2026-12-31-s4-hombale-films-announces-ganesh-santhosh.jpg",
+      "release_tag": "media-staging",
+      "release_asset": "2026-12-31-s4-hombale-films-announces-ganesh-santhosh.jpg",
+      "media_cleaned": false
     }
   ],
   "used_inbox_files": [],

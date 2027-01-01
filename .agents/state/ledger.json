@@ -170,14 +170,17 @@
       "story_slug": "ahmedabad-international-flower-show-2027",
       "visual_source": "news_cover",
       "source_ref": "https://news.thekisanstore.in/media/ahmedabad-international-flower-show-2027/1600.jpg",
-      "status": "pending",
+      "status": "posted",
       "created_at": "2027-01-01T02:42:18Z",
-      "post_id": null,
-      "published_at": null,
+      "post_id": "18131230099809836",
+      "published_at": "2027-01-01T11:40:35Z",
       "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2027-01-01-s1-ahmedabad-flower-show-2027.jpg",
       "release_tag": "media-staging",
       "release_asset": "2027-01-01-s1-ahmedabad-flower-show-2027.jpg",
-      "media_cleaned": false
+      "media_cleaned": false,
+      "first_comment_status": "posted",
+      "first_comment_id": "18129323698916916",
+      "media_type": "IMAGE"
     },
     {
       "id": "2027-01-01-s2-npci-extends-upi-market-share-cap",

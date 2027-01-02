@@ -247,6 +247,66 @@
       "first_comment_status": "posted",
       "first_comment_id": "17931860175202311",
       "media_type": "IMAGE"
+    },
+    {
+      "id": "2027-01-02-s1-president-murmu-odisha-amrit-bharat-st",
+      "scheduled_date": "2027-01-02",
+      "scheduled_time_ist": "09:00",
+      "section": "india",
+      "style": "news_dark",
+      "title": "President Murmu Inaugurates Amrit Bharat Stations in Odisha",
+      "story_slug": "president-murmu-odisha-amrit-bharat-stations",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/president-murmu-odisha-amrit-bharat-stations/1600.jpg",
+      "status": "pending",
+      "created_at": "2027-01-02T02:41:27Z",
+      "post_id": null,
+      "published_at": null
+    },
+    {
+      "id": "2027-01-02-s2-motor-insurance-discount-safe-driving",
+      "scheduled_date": "2027-01-02",
+      "scheduled_time_ist": "13:00",
+      "section": "business",
+      "style": "news_light",
+      "title": "Safe Driving Discounts Proposed for Motor Insurance in India",
+      "story_slug": "motor-insurance-discount-safe-driving",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/motor-insurance-discount-safe-driving/1600.jpg",
+      "status": "pending",
+      "created_at": "2027-01-02T02:41:38Z",
+      "post_id": null,
+      "published_at": null
+    },
+    {
+      "id": "2027-01-02-s3-bodhana-sivanandan-world-blitz-chess-s",
+      "scheduled_date": "2027-01-02",
+      "scheduled_time_ist": "17:00",
+      "section": "sports",
+      "style": "news_dark",
+      "title": "11-Year-Old Bodhana Sivanandan Wins World Blitz Chess Silver",
+      "story_slug": "bodhana-sivanandan-world-blitz-chess-silver",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/bodhana-sivanandan-world-blitz-chess-silver/1600.jpg",
+      "status": "pending",
+      "created_at": "2027-01-02T02:41:49Z",
+      "post_id": null,
+      "published_at": null
+    },
+    {
+      "id": "2027-01-02-s4-india-mandates-sim-binding-messaging-a",
+      "scheduled_date": "2027-01-02",
+      "scheduled_time_ist": "20:30",
+      "section": "technology",
+      "style": "news_light",
+      "title": "India Mandates SIM Binding for WhatsApp and Telegram",
+      "story_slug": "india-mandates-sim-binding-messaging-apps",
+      "visual_source": "news_cover",
+      "source_ref": "https://news.thekisanstore.in/media/india-mandates-sim-binding-messaging-apps/1600.jpg",
+      "status": "pending",
+      "created_at": "2027-01-02T02:42:00Z",
+      "post_id": null,
+      "published_at": null
     }
   ],
   "used_inbox_files": [],
@@ -262,6 +322,10 @@
     "ahmedabad-international-flower-show-2027",
     "npci-extends-upi-market-share-cap-december-2027",
     "microsoft-ai-chief-mustafa-suleyman-predictions-2027",
-    "india-cricket-schedule-2027-world-cup-fixtures"
+    "india-cricket-schedule-2027-world-cup-fixtures",
+    "president-murmu-odisha-amrit-bharat-stations",
+    "motor-insurance-discount-safe-driving",
+    "bodhana-sivanandan-world-blitz-chess-silver",
+    "india-mandates-sim-binding-messaging-apps"
   ]
 }

@@ -261,7 +261,11 @@
       "status": "pending",
       "created_at": "2027-01-02T02:41:27Z",
       "post_id": null,
-      "published_at": null
+      "published_at": null,
+      "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2027-01-02-s1-president-murmu-odisha-amrit-bharat-st.jpg",
+      "release_tag": "media-staging",
+      "release_asset": "2027-01-02-s1-president-murmu-odisha-amrit-bharat-st.jpg",
+      "media_cleaned": false
     },
     {
       "id": "2027-01-02-s2-motor-insurance-discount-safe-driving",
@@ -276,7 +280,11 @@
       "status": "pending",
       "created_at": "2027-01-02T02:41:38Z",
       "post_id": null,
-      "published_at": null
+      "published_at": null,
+      "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2027-01-02-s2-motor-insurance-discount-safe-driving.jpg",
+      "release_tag": "media-staging",
+      "release_asset": "2027-01-02-s2-motor-insurance-discount-safe-driving.jpg",
+      "media_cleaned": false
     },
     {
       "id": "2027-01-02-s3-bodhana-sivanandan-world-blitz-chess-s",
@@ -291,7 +299,11 @@
       "status": "pending",
       "created_at": "2027-01-02T02:41:49Z",
       "post_id": null,
-      "published_at": null
+      "published_at": null,
+      "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2027-01-02-s3-bodhana-sivanandan-world-blitz-chess-s.jpg",
+      "release_tag": "media-staging",
+      "release_asset": "2027-01-02-s3-bodhana-sivanandan-world-blitz-chess-s.jpg",
+      "media_cleaned": false
     },
     {
       "id": "2027-01-02-s4-india-mandates-sim-binding-messaging-a",
@@ -306,7 +318,11 @@
       "status": "pending",
       "created_at": "2027-01-02T02:42:00Z",
       "post_id": null,
-      "published_at": null
+      "published_at": null,
+      "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2027-01-02-s4-india-mandates-sim-binding-messaging-a.jpg",
+      "release_tag": "media-staging",
+      "release_asset": "2027-01-02-s4-india-mandates-sim-binding-messaging-a.jpg",
+      "media_cleaned": false
     }
   ],
   "used_inbox_files": [],

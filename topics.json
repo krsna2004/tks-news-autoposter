@@ -413,14 +413,17 @@
       "image_url": "https://github.com/krsna2004/tks-news-autoposter/releases/download/media-staging/2027-01-02-s3-bodhana-sivanandan-world-blitz-chess-s.jpg",
       "visual_source": "news_cover",
       "source_ref": "https://news.thekisanstore.in/media/bodhana-sivanandan-world-blitz-chess-silver/1600.jpg",
-      "status": "pending",
+      "status": "posted",
       "created_at": "2027-01-02T02:41:49Z",
-      "published_at": null,
-      "media_id": null,
-      "post_id": null,
+      "published_at": "2027-01-02T17:30:51Z",
+      "media_id": "18126813110319615",
+      "post_id": "18126813110319615",
       "release_tag": "media-staging",
       "release_asset": "2027-01-02-s3-bodhana-sivanandan-world-blitz-chess-s.jpg",
-      "media_cleaned": false
+      "media_cleaned": false,
+      "media_type": "IMAGE",
+      "first_comment_status": "posted",
+      "first_comment_id": "18095882501254904"
     },
     {
       "id": "2027-01-02-s4-india-mandates-sim-binding-messaging-a",
